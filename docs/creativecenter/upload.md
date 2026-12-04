@@ -1,5 +1,25 @@
 # 投稿
 
+> **Web 投稿复核（2026-12-04）**：本页针对创作中心的视频投稿流程，不代表所有账号的灰度配置相同。登录浏览器实测了投稿初始化、新分区列表、模板列表、话题列表（旧版和 v2）、话题搜索、标签校验、简介格式、上传线路探测和标签推荐；未新建或修改稿件，未上传封面或视频。封面上传、分区预测、模板编辑、提交与编辑、UPOS 初始化/分片/完成按[投稿页主脚本](https://s1.hdslb.com/bfs/static/creator-monorepo/videoup/static/js/index.2beb187f.js)和[上传组件](https://s1.hdslb.com/bfs/static/creator-monorepo/videoup/static/js/100.1c79a7c8.js)核对请求，未实发这些请求。末尾的已上传文件下载示例未重测。
+
+## 获取投稿页初始化配置
+
+> https://member.bilibili.com/x/vupre/web/archive/pre?lang=ch
+
+*请求方式: GET*
+
+认证方式：Cookie(SESSDATA)
+
+相关返回字段（其余字段省略）:
+
+| 路径 | 类型 | 含义 |
+| --- | --- | --- |
+| `data.type_mode` | num | 投稿分区模式。当前国内 Web 表单在值为 `2` 时使用新版分区列表；旧模式仍读 `typelist` |
+| `data.typelist` | array | 传统分区树。登录实测 `type_mode=2` 时此字段仍存在，不能据此判断网页展示的是旧分区 |
+| `data.neutral_mark.mark_list` | array | 创作声明选项，每项为 `{id, content}`；实际提交字段见[创作声明](#创作声明) |
+
+接口按登录账号返回配置，不应把以下实测选项或模式当成所有账号的固定值。
+
 ## 上传封面
 
 > https://member.bilibili.com/x/vu/web/cover/up
@@ -232,7 +252,7 @@ curl -X POST "https://member.bilibili.com/x/vupre/web/tpl/update" \
 
 | 参数名   | 类型 | 内容     | 必要性 | 备注 |
 | -------- | ---- | -------- | ------ | ---- |
-| type_id  | num  | 分区 ID  | 非必要 |      |
+| type_id  | num  | 旧版分区 ID | 非必要 | 与 `tid` 对应 |
 | pn       | num  | 页码     | 必要   | 从 0 开始 |
 | ps       | num  | 每页个数 | 必要   |      |
 | title    | str  | 视频标题 | 非必要 |      |  
@@ -247,10 +267,18 @@ curl -X POST "https://member.bilibili.com/x/vupre/web/tpl/update" \
 | code    | num  | 返回值   | 0: 成功<br />其他: 失败 |
 | message | str  | 错误信息 | 默认为 0 |
 | ttl     | num  | 1        |       |
-| data    | array | 话题列表 |       |
+| data | obj | 话题结果 | |
 
+`data` 对象:
 
-`data` 数组中的对象:
+| 字段 | 类型 | 内容 |
+| --- | --- | --- |
+| topics | array | 话题列表 |
+| tags | array\|null | 标签列表；实测可为 `null` |
+| maxpage | num | 最大页数 |
+| request_id | str | 请求 ID |
+
+`data.topics` 数组中的对象:
 
 | 字段 | 类型 | 内容     | 备注 |
 | ---- | ---- | -------- | ---- |
@@ -260,6 +288,7 @@ curl -X POST "https://member.bilibili.com/x/vupre/web/tpl/update" \
 | mission_id | num  | 任务 ID  |      |
 | activity_text | str  | 活动文本 |      |
 | activity_description | str  | 活动描述 |      |
+| arc_play_vv | — | 话题播放量字段 | 实测返回 |
 
 **示例:**
 
@@ -297,6 +326,25 @@ curl -G "https://member.bilibili.com/x/vupre/web/topic/type" \
 ```
 
 </details>
+
+## 查询推荐话题（v2）
+
+> https://member.bilibili.com/x/vupre/web/topic/type/v2
+
+*请求方式: GET*
+
+认证方式：Cookie(SESSDATA)
+
+当前 Web 在新版话题推荐开关启用时调用此接口，旧版 `/topic/type` 仍能返回数据。浏览器登录实测：传 `pn=0&ps=5&type_id=17&type_pid=4&platform=web` 返回 `code=0`；网页请求封装默认 `platform=pc`，不要把实测参数当成接口的必填集合。
+
+| 参数 | 含义 |
+| --- | --- |
+| `pn`, `ps` | 页码与每页数量，封装默认 `0` 和 `10` |
+| `title`, `platform` | 视频标题和平台标记 |
+| `type_id`, `type_pid` | 分区及其父级 ID，网页按当前分区模式组装 |
+| `track_id`, `upload_id`, `zip_url` | 网页随上传上下文传入的推荐参数 |
+
+响应为 `data` 对象，实测含 `topics`、`tags`、`maxpage`、`request_id`、`source_type`。注意 v2 话题项的描述字段是 `topic_description`，不是旧接口的 `description`；还可见 `similarity_score`、`final_score`、`show_activity_icon`。
 
 ## 话题搜索
 
@@ -693,9 +741,11 @@ curl -G "https://member.bilibili.com/preupload?r=probe"
 | rank | num | 排序权重? |       |
 | max_video_count | num | 最大视频数量? |       |
 | request_id | str | 空 |       |
-| human_type | obj\|null | 新分区ID，好像除第一个之外都是null | 
+| human_type | obj\|null | 新版分区推荐 | 网页读取首个候选的 `human_type.id`，不依赖后续候选有此字段 |
 
-`human_type` 参数
+当前网页从首条候选的 `data[0].id` 取旧版 `tid` 推荐，从 `data[0].human_type.id` 取新版 `human_type2` 推荐。两者不可互换；新版 ID 应与[新版分区列表](#获取新分区id)核对。已有手动选择时，网页不会用推荐值覆盖它。
+
+`human_type` 对象
 | 字段 | 类型 | 内容     | 备注 |
 | ---- | ---- | -------- | ---- |
 | id   | num | 新分区id | 可在 [获取新分区ID](#获取新分区ID) 找到对应名称      |
@@ -927,9 +977,10 @@ curl -G 'https://member.bilibili.com/x/vupre/web/tag/recommend' \
 | cover  | str  | 视频封面 URL | 非必要   | 如果不传会自动取封面，参见[上传视频封面](#上传视频封面) |
 | cover43 | str  | 视频封面 URL (比例为 4:3) | 非必要   | 可为空 |
 | title  | str  | 视频标题 | 必要   | 最多 80 字 |
-| copyright | num  | 1: 自制<br />2: 转载 | 必要   |      |
-| tid    | num  | 分区 ID | 必要   | Web端此参数已无法手动设置，参数值为从[预测稿件类型](#预测稿件类型)中获取第一个固定id     |
-| human_type2 | num  | 新分区ID | 非必要| 从 [新分区ID](#获取新分区ID) 获取 |
+| copyright | num | 投稿方式 | 网页传递 | 当前表单：1=自制并勾选授权声明，2=转载，3=未勾选授权的非转载项；声明选项不是版权值 |
+| source | str | 转载来源 | 转载时 | 当前网页在 `copyright=2` 时写入 |
+| tid | num | 旧版分区 ID | 网页传递 | 新版表单仍同时传旧 `tid`；预测值取[首条旧版候选](#预测稿件类型)的 `id` |
+| human_type2 | num | 新版投稿分区 ID | 新版表单使用 | 从[新版列表](#获取新分区id)选择；与 `tid` 是不同体系 |
 | tag    | str  | 视频标签 | 必要   | 多个标签用 `,` 分隔, 最多 10 个 |
 | desc_format_id | num  | 简介格式 ID? | 必要   | 9999: 纯文本 |
 | desc   | str  | 视频简介 | 非必要   | 最多 2000 字 |
@@ -951,7 +1002,7 @@ curl -G 'https://member.bilibili.com/x/vupre/web/tag/recommend' \
 | topic_id | 话题id | 非必要 | 可从[查询话题](./upload.md#查询话题)等相关接口获取 |
 | mission_id	 | 任务id | 非必要 | 可从[查询话题](./upload.md#查询话题)等相关接口获取 |
 | is_360 | num | 是否全景 | 非必要 | -1：非全景<br/>1：全景 |
-| neutral_mark | str | 创作者声明 | 非必要 |  |
+| creation_statement | obj | 创作声明 | 当前新投稿页要求选择 | 写入 `{"id": 数字}`，不是 `neutral_mark` 字符串；见[创作声明](#创作声明) |
 
 `videos` 数组中的对象:
 
@@ -1014,6 +1065,8 @@ curl -G 'https://member.bilibili.com/x/vupre/web/tag/recommend' \
   "title": "Telnet手打HTTP",
   "copyright": 1,
   "tid": 122,
+  "human_type2": 1012,
+  "creation_statement": {"id": -1},
   "tag": "telnet,socket,tcp,linux,http",
   "desc_format_id": 9999,
   "desc": "测试用 Telnet 手打 HTTP/1.x 协议访问本地服务器, 无 SSL/TLS 支持",
@@ -1065,6 +1118,40 @@ curl -X POST --url "https://member.bilibili.com/x/vu/web/add/v3" \
 
 </details>
 
+### 创作声明
+
+当前 Web 从[初始化接口](#获取投稿页初始化配置)返回的 `data.neutral_mark.mark_list` 读取选项；提交时在正文写入 `creation_statement`，例如包含 AI 生成内容的稿件写 `"creation_statement": {"id": 1}`。以下为一次登录实测：
+
+| ID | 选项 |
+| --- | --- |
+| -1 | 内容无需标注 |
+| 1 | 含AI生成内容 |
+| 2 | 含虚构演绎内容 |
+| 3 | 内容含营销信息 |
+| 4 | 个人观点，仅供参考 |
+| -2 | 内容为转载 |
+
+当前网页声明为单选。不要把 `neutral_mark` 读到的选项列表当写入字段，也不要因设置 AI 声明就默认获得原创或转载授权。
+
+## 获取待编辑稿件信息（Web）
+
+> https://member.bilibili.com/x/vupre/web/archive/view?aid=<稿件ID>
+
+*请求方式: GET*
+
+认证方式：Cookie(SESSDATA)，用于作者读取自己的稿件。网页可传 `aid` 或 `bvid`，并附加 `topic_grey=1`。
+
+分区及声明相关字段位于 `data.archive`：
+
+| 字段 | 含义 |
+| --- | --- |
+| `tid` | 旧版分区 ID |
+| `human_type2` | 读取时可为 `{id, name}`；实测旧稿可为 `{id: 0, name: ""}`，不表示已选新版分区 |
+| `can_edit_human_type2` | 网页用于决定已投稿件是否允许改新版分区 |
+| `creation_statement` | 已存声明；网页读取 `creation_statement.id`，并兼容旧响应的 `creation_statement_id` |
+
+读回对象和提交格式不同；新版分区在提交正文是数字。不要把公开视频详情里的 `tid_v2` 当成投稿用的 `human_type2`。
+
 ## 编辑视频稿件（Web）
 
 > https://member.bilibili.com/x/vu/web/edit
@@ -1082,7 +1169,7 @@ curl -X POST --url "https://member.bilibili.com/x/vu/web/add/v3" \
 
 **正文参数(application/json):**
 
-绝大部分参数与上传一致，部分参数只有不对编辑生效
+正文结构与新投稿类似，但部分参数在编辑时不可更改。当前网页编辑已投稿件会禁用创作声明选择；若有既有声明则可随正文原值带回，不应假定能补填或切换。追加分 P 也是编辑；本次未发送真实编辑请求，不能据此推断服务端是否接受更改。
 
 | 参数名 | 类型 | 内容     | 必要性 | 备注 |
 | ------ | ---- | -------- | ------ | ---- |
@@ -1091,8 +1178,10 @@ curl -X POST --url "https://member.bilibili.com/x/vu/web/add/v3" \
 | title  | str  | 视频标题 | 必要   | 最多 80 字 |
 | cover  | str  | 视频封面 URL | 非必要   | 如果不传会自动取封面，参见[上传视频封面](#上传视频封面) |
 | cover43 | str  | 视频封面 URL (比例为 4:3) | 非必要   | 可为空 |
-| copyright | num  | 1: 自制<br />2: 转载 | 必要   |      |
-| tid    | num  | 分区 ID | 必要   |      |
+| copyright | num | 投稿方式 | 网页传递 | 见[新投稿](#投递视频稿件web) |
+| tid | num | 旧版分区 ID | 网页传递 | |
+| human_type2 | num | 新版投稿分区 ID | 按稿件状态 | 以[作者端稿件信息](#获取待编辑稿件信息web)和网页可编辑状态为准 |
+| creation_statement | obj | 已有创作声明 | 有值时网页带回 | `{"id": 数字}`；编辑界面不允许修改 |
 | tag    | str  | 视频标签 | 必要   | 多个标签用 `,` 分隔, 最多 10 个 |
 | desc_format_id | num  | 简介格式 ID? | 必要   | 9999: 纯文本 |
 | desc   | str  | 视频简介 | 非必要   | 最多 2000 字 |
@@ -1163,9 +1252,9 @@ curl -X POST --url "https://member.bilibili.com/x/vu/web/add/v3" \
 | code    | num  | 返回值   | 0: 成功<br />其他: 失败 |
 | message | str  | 错误信息 | 默认为 0 |
 | ttl     | num  | 1        |       |
-| type_list    | array  | 信息本体 |       |
+| data | obj | 信息本体 | `data.type_list` 为扁平数组，登录实测 30 项 |
 
-`type_list` 对象:
+`data.type_list` 数组中的对象:
 
 | 参数名 | 类型 | 内容     |  备注 |
 | ------ | ---- | -------- |  ---- |
@@ -1424,7 +1513,7 @@ curl -G "https://member.bilibili.com/preupload" \
 #### 上传视频元数据
 
 > URL 拼接格式: `"https"` + [上一个接口](#获取上传元数据-预上传)的`endpoint` + 上一个接口的`upos_uri`去掉协议名  
-> JavaScript 模板字符串: `https:${preupload.endpoint}/${endpoint.upos_uri.replace("upos://", "")}`
+> JavaScript 模板字符串: `https:${preupload.endpoint}/${preupload.upos_uri.replace("upos://", "")}`
 
 *请求方式: POST*
 
@@ -1463,7 +1552,7 @@ curl -G "https://member.bilibili.com/preupload" \
 视频文件大小为 `305333744` 字节.
 
 ```shell
-curl -X POST --url "https://upos-cs-upcdntxa.bilivideo.com/ugcfx2lf/n240728adhejliqv0kqyg2s5n6huv501.mkv` \
+curl -X POST --url "https://upos-cs-upcdntxa.bilivideo.com/ugcfx2lf/n240728adhejliqv0kqyg2s5n6huv501.mkv" \
 --url-query "uploads=" \
 --url-query "output=json" \
 --url-query "profile=ugcfx/bup" \
@@ -1588,13 +1677,13 @@ MULTIPART_PUT_SUCCESS
 
 | 参数名 | 类型 | 内容 | 必要性 | 备注 |
 | ------ | ---- | ---- | ------ | ---- |
-| parts | array | 各分块信息 | 必要 | 按实际上传顺序而不是分块序号顺序 |
+| parts | array | 各分块信息 | 必要 | 当前网页按分块序号构建此数组，不按并行上传的完成顺序 |
 
 `parts` 数组:
 
 | 项  | 类型 | 内容 | 必要性 | 备注 |
 | --- | ---- | ---- | ------ | ---- |
-| 0  | obj | 分块信息1 | 必要 | 按实际上传顺序而不是分块序号顺序 |
+| 0  | obj | 分块信息1 | 必要 | 第一块，`partNumber=1` |
 | 1  | obj | 分块信息2 | 必要 |      |
 | …… | obj | …… |        |      |
 | n  | obj | 分块信息n | 必要 |      |
@@ -1626,7 +1715,7 @@ MULTIPART_PUT_SUCCESS
 假设您已经全部上传完毕, 共上传 `27` 个分块, 本次请求上传的的内容存放在 `body.json` 文件中.
 
 ```shell
-curl -X PUT --url "https://upos-cs-upcdntxa.bilivideo.com/ugcfx2lf/n240729ad7gxi43yaoml312h2nbt2pnf.xz" \
+curl -X POST --url "https://upos-cs-upcdntxa.bilivideo.com/ugcfx2lf/n240729ad7gxi43yaoml312h2nbt2pnf.xz" \
 --url-query "output=json" \
 --url-query "name=20240724-remove-linux-then-install.tar.xz" \
 --url-query "profile=ugcfx%2Fbup" \
