@@ -6,6 +6,8 @@
 
 > https://api.bilibili.com/x/stein/edgeinfo_v2
 
+2026-12-04 实测：下文旧示例 `aid=73267982&graph_version=155446&edge_id=5556092` 返回 `99003`（剧情图被修改已失效）。这是样本版本已过期，并非接口已下线；核验时请从当前互动视频页面获取对应版本和节点。
+
 *请求方式：GET*
 
 认证方式：Cookie（SESSDATA）
