@@ -232,10 +232,10 @@ curl 'https://api.bilibili.com/x/note/list' \
 
 | 字段             | 类型  | 内容         | 备注 |
 | ---------------- | ----- | ------------ | ---- |
-| list             | array | 公开笔记列表 |      |
-| page             | obj   | 页面信息     |      |
-| show_public_note | bool  |              |      |
-| message          | str   |              |      |
+| list | array / null | 公开笔记列表 | 功能关闭时为 `null` |
+| page | obj / null | 页面信息 | 功能关闭时为 `null` |
+| show_public_note | bool | 稿件是否展示公开笔记 | `false` 时不应把空字段当作空数组 |
+| message | str | 功能状态说明 | 功能关闭样本为“当前视频下公开笔记功能已关闭” |
 
 `data`中的`list`数组：
 
