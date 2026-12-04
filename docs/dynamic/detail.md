@@ -2039,6 +2039,8 @@ curl 'https://api.bilibili.com/x/polymer/web-dynamic/v1/detail/forward' \
 
 *请求方法: GET*
 
+未登录网页样本（2026-12-05，`id=1092404028147499014`）返回 `-101`（账号未登录）。本样本未检验登录后的返回。
+
 <!-- #1303 -->
 
 **URL 参数:**
