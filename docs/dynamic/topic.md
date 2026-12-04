@@ -5117,7 +5117,7 @@ curl 'https://api.bilibili.com/x/polymer/web-dynamic/v1/feed/topic?topic_id=3495
 
 *请求方法: GET*
 
-注: 该接口可能存在传入页面大小与返回数量不匹配的问题, 可能与访问权限有关
+注：`page_size` 不保证恰好返回指定数量。2026-12-04 同参数 `keywords=2233&page_size=2` 浏览器实测：`app.bilibili.com` 返回 2 条，`api.bilibili.com` 返回 1 条；两者均为 `code=0`。单次样本不能确定差异原因。
 
 <!--{
   "from": {
@@ -5253,7 +5253,7 @@ curl -G 'https://app.bilibili.com/x/topic/pub/search' \
 
 *请求方法: GET*
 
-注: 该接口好像啥也不返回, 但是网页端会请求该接口
+2026-12-04 浏览器实测：在上述两域名发送 `keywords=`，均返回 `code=0`，`data` 是包含 `topic_items: []` 与 `request_id` 的对象；空关键词的结果不能用来断定非空关键词也无数据。
 
 <!--{
   "from": {
@@ -5279,7 +5279,7 @@ curl -G 'https://app.bilibili.com/x/topic/pub/search' \
 | code | num | 返回值 | 0: 成功 |
 | message | str | 错误信息 | 默认为 0 |
 | ttl | num | 1 |  |
-| data | str | 数据本体 |  |
+| data | obj | 数据本体 |  |
 
 `data` 对象:
 
