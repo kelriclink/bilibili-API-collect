@@ -193,7 +193,9 @@ curl -G 'https://app.bilibili.com/x/v2/view/video/shot' \
 
 *请求方式：GET*
 
-内容与「获取视频快照1」加参数index=1相同，但url带有转义，仅限第1P
+> **复核（2026-12-04）**：`/pvideo` 用 `aid=170001` 及本节旧示例的 `aid=26273789` 均返回 HTML 错误页。同一组稿件改用 [`/x/player/videoshot?aid=…&index=1`](#获取视频快照web端) 均返回 `code=0`。新接入建议用该接口；下方保留历史记录，不表示证明所有账号、稿件都无法使用旧接口。
+
+旧版响应内容与「获取视频快照（web端）」加参数 `index=1` 相同，但 URL 带有转义，仅限第 1 P。
 
 **url参数：**
 
