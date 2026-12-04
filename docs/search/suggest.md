@@ -44,6 +44,8 @@
 | result      | obj  | 搜索建议结果 |              |
 | stoken      | str  | ？？？       | 作用尚不明确 |
 
+2026-12-04 浏览器实测 `term=linux&main_ver=v1&highlight=0` 返回 `code=0`、`result.tag`。根对象还可能返回 `total_count`、`debug_response_info`、`user_feature`；不要依赖这些字段作为成功判据。
+
 `result`对象：
 
 | 字段 | 类型  | 内容     | 备注 |
