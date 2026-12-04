@@ -4210,7 +4210,7 @@ curl -X GET 'https://api.bilibili.com/x/article/up/lists' \
 | --- | --- | --- | --- |
 | code | num | 返回值 | 0: 成功<br />72000000: 缺少参数 |
 | msg | str | 返回信息 | 成功为 `success` |
-| data | str | 数据本体 | 失败时不存在 |
+| data | obj | 数据本体 | 失败时不存在；成功时内部列表可能为空。 |
 
 `data` 对象:
 
