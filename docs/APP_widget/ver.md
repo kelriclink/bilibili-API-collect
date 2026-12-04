@@ -37,6 +37,7 @@
 | desc | str | 版本描述 |  |
 | version | str | 版本号 |  |
 | build | int | 内部版本号 |  |
+| ptime | int | 发布时间戳（Unix 秒） | Android 版本记录可见；不是所有平台均已核验 |
 
 **示例:**
 
@@ -194,7 +195,7 @@ curl -G 'https://app.bilibili.com/x/v2/version/fawkes/upgrade' \
 | 参数名 | 类型 | 内容 | 必要性 | 备注 |
 | ---- | ---- | ---- | ---- | ---- |
 | target | string | 目标平台 | 目测仅 `pc_electron`, 错误的值会导致返回 `HTTP 404` |
-| cdn_url | string | CDN URL | 任意字符串, 默认 `https://dl.hdslb.com/mobile/fixed/bili_win/bili_win-install.exe` |
+| cdn_url | string | CDN URL | 可省略；使用默认下载地址时不必传入 |
 
 **JSON回复:**
 
@@ -209,8 +210,10 @@ curl -G 'https://app.bilibili.com/x/v2/version/fawkes/upgrade' \
 
 | 字段 | 类型 | 内容 | 备注 |
 | ---- | ---- | ---- | ---- |
-| cdn_url | string | CDN URL | 内容同请求参数 `cdn_url` |
-| sole_cdn_url | string | 带版本的 CDN URL | `cdn_url + "?v=" + 最新版本` |
+| cdn_url | string | CDN URL | 可缺省；请求显式传入下载地址时可见 |
+| sole_cdn_url | string | 带版本的 CDN URL | 省略请求参数 `cdn_url` 时也会返回 |
+
+2026-12-04 实测：`target=pc_electron` 单独请求返回 `code=0`，`data` 只包含 `sole_cdn_url`；显式传入示例中的 `cdn_url` 时，两个字段均返回。客户端可直接读取 `sole_cdn_url`，不要把 `data.cdn_url` 当作必填字段。
 
 **示例:**
 

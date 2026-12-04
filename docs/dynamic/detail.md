@@ -11,6 +11,8 @@
 
 鉴权方式: Cookie (User-Agent) (必要), [Wbi 签名](../misc/sign/wbi.md) (非必要)
 
+> 2026-12-04 复核：对[同一个公开图文](https://www.bilibili.com/opus/933099353259638816)，Web 动态详情与[图文详情](../opus/detail.md)均返回 `code=0`。桌面端动态详情在提供本文档列出的 `features` 后仍返回 `-1024`（不支持的动态类型）。不要把这两个动态详情地址当作所有稿件都可互换，也不能据此判定桌面接口整体下线。
+
 **URL参数:**
 
 | 参数名 | 类型 | 内容 | 必要性 | 备注 |
@@ -2036,6 +2038,8 @@ curl 'https://api.bilibili.com/x/polymer/web-dynamic/v1/detail/forward' \
 > https://api.bilibili.com/x/polymer/web-dynamic/v1/detail/pic
 
 *请求方法: GET*
+
+未登录网页样本（2026-12-05，`id=1092404028147499014`）返回 `-101`（账号未登录）。本样本未检验登录后的返回。
 
 <!-- #1303 -->
 

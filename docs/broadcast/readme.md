@@ -31,6 +31,7 @@
 | tcp_port      | num    | tcp端口            |      |
 | ws_port       | num    | websocket端口      |      |
 | wss_port      | num    | websocket ssl端口  |      |
+| wss_port_v2   | num    | 另一 WebSocket TLS 端口字段 | 2026-12-04 网页实测 `platform=web` 同时返回两字段；客户端选用规则未核验 |
 | heartbeat     | num    | 最大心跳包间隔时间 |      |
 | nodes         | array | 服务节点地址列表   |      |
 | backoff       | obj    | ？？？             |      |

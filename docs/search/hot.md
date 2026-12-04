@@ -70,6 +70,8 @@ curl 'https://api.bilibili.com/x/web-interface/search/default'
 > https://api.bilibili.com/x/web-interface/wbi/search/square
 > ~~https://api.bilibili.com/x/web-interface/search/square~~
 
+2026-12-04 浏览器复核：两个地址使用 `limit=5&platform=web` 均返回 `code=0`、`data.trending`；旧地址未传 `limit` 时返回 `-400`，不能据此视为停用。此处仍优先推荐 WBI 路径。
+
 *请求方式: GET*
 
 **URL参数:**
@@ -495,8 +497,11 @@ curl 'https://s.search.bilibili.com/main/hotword'
 
 | 字段      | 类型  | 内容         | 备注          |
 | ---- | ---- | --------------- | ------------ |
-| trackid    | num  |           |    不知用途   |
-| list       | array | 热搜列表   |               |
+| trackid | str | 跟踪标识 | 2026-12-04 实测为字符串 |
+| list | array | 热搜列表 | 实测省略 limit 返回 20 条 |
+| top_list | array | 独立列表 | 实测样本另返回 1 条；语义未核验 |
+| exp_str | str | 额外字段 | 实测返回 |
+| hotword_egg_info | str | 额外字段 | 实测返回 |
 
 `list`数组：
 

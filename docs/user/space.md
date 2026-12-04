@@ -39,6 +39,10 @@
 | videos      | num  | 视频分P总数                    | 默认为1                                                      |
 | tid         | num  | 分区tid                        |                                                              |
 | tname       | str  | 子分区名称                     |                                                              |
+| tidv2 | num | 视频侧新版子分区 ID | 实测字段名是 `tidv2`，不是 `tid_v2` |
+| tnamev2 | str | 视频侧新版子分区名称 | 与 `tidv2` 同时观察到 |
+| pid_v2 | num | 视频侧新版父分区 ID | 实测样本可见 |
+| pid_name_v2 | str | 视频侧新版父分区名称 | 实测样本可见 |
 | copyright   | num  | 是否转载                       | 1：原创<br />2：转载<br />3：未填写                            |
 | pic         | str  | 视频封面图片url                |                                                              |
 | title       | str  | 稿件标题                       |                                                              |
@@ -57,6 +61,8 @@
 | bvid        | str  | 稿件bvid                       |                                                              |
 | reason      | str  | 置顶视频备注                   |                                                              |
 | inter_video | bool | 是否为合作视频                 | false：否<br />true：是                                      |
+
+2026-12-04 实测：下文示例同时返回旧 `tid` 和上述字段。这是公开置顶稿件的返回结构，不是创作中心提交用的 `human_type2`；不要直接把字段或 ID 混用。
 
 **示例：**
 
@@ -4204,7 +4210,7 @@ curl -X GET 'https://api.bilibili.com/x/article/up/lists' \
 | --- | --- | --- | --- |
 | code | num | 返回值 | 0: 成功<br />72000000: 缺少参数 |
 | msg | str | 返回信息 | 成功为 `success` |
-| data | str | 数据本体 | 失败时不存在 |
+| data | obj | 数据本体 | 失败时不存在；成功时内部列表可能为空。 |
 
 `data` 对象:
 

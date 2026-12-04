@@ -16,6 +16,8 @@
 
 *请求方式：GET*
 
+2026-12-04 样本：直接在浏览器打开 `/x/polymer/web-space/seasons_archives_list?mid=37737161&season_id=1227671&page_num=1&page_size=2`，返回 `code=0`，可读取 `data.archives`、`data.meta` 和 `data.page`。同一合集按旧接口的文档示例请求，返回 HTML 错误页。新接入优先使用 `web-space`；此单次样本不能排除其他环境需要页面 Referer 或验证。
+
 **url参数：**
 
 | 参数名 | 类型 | 内容 | 必要性 | 备注 |
