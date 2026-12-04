@@ -271,7 +271,7 @@ curl -G 'https://api.bilibili.com/x/v2/dm/buzzword/list' \
 | related_ugc       | 有数据：array<br />无数据：null | 相关 ucg 视频列表    | 该名词(梗)出处                |
 | related_ogv       | 有数据：array<br />无数据：null | 相关 pgc 视频列表    | 该名词(梗)出处                |
 | guides            | obj                             | 推荐创作信息         |                               |
-| related_buzzwords | array                           | 推荐名词列表         |                               |
+| related_buzzwords | array / null                    | 推荐名词列表         | 2026-12-05 网页样本 `id=1` 返回 `null`。 |
 | topic             | obj                             | 关联话题信息         |                               |
 | show_dynamic      | bool                            | 是否展示话题动态聚合 | `true`展示<br />`false`不展示 |
 
