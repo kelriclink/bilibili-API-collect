@@ -5335,7 +5335,7 @@ curl -G 'https://app.bilibili.com/x/topic/pub/rcmd/search'
 | code | num | 返回值 | 0: 成功 |
 | message | str | 错误信息 | 成功时为 `0` |
 | ttl | num | `1` |  |
-| data | str | 数据本体 |  |
+| data | object / null | 数据本体 | 单次网页样本（2026-12-04）：仅传 `page_size=9` 时返回 `code=0` 和 `data=null`，不代表所有请求均无数据。 |
 
 `data` 对象:
 
