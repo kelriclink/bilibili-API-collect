@@ -70,6 +70,8 @@ curl 'https://api.bilibili.com/x/web-interface/search/default'
 > https://api.bilibili.com/x/web-interface/wbi/search/square
 > ~~https://api.bilibili.com/x/web-interface/search/square~~
 
+2026-12-04 浏览器复核：两个地址使用 `limit=5&platform=web` 均返回 `code=0`、`data.trending`；旧地址未传 `limit` 时返回 `-400`，不能据此视为停用。此处仍优先推荐 WBI 路径。
+
 *请求方式: GET*
 
 **URL参数:**
