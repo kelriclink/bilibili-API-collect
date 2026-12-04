@@ -497,8 +497,11 @@ curl 'https://s.search.bilibili.com/main/hotword'
 
 | 字段      | 类型  | 内容         | 备注          |
 | ---- | ---- | --------------- | ------------ |
-| trackid    | num  |           |    不知用途   |
-| list       | array | 热搜列表   |               |
+| trackid | str | 跟踪标识 | 2026-12-04 实测为字符串 |
+| list | array | 热搜列表 | 实测省略 limit 返回 20 条 |
+| top_list | array | 独立列表 | 实测样本另返回 1 条；语义未核验 |
+| exp_str | str | 额外字段 | 实测返回 |
+| hotword_egg_info | str | 额外字段 | 实测返回 |
 
 `list`数组：
 
